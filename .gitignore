@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.mp3
+*.wav
+dist/
+build/
+dist_setup/
+.DS_Store
