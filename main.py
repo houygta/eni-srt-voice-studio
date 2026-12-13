@@ -82,10 +82,9 @@ class LicenseDialog(QDialog):
         if not key:
             QMessageBox.warning(self, "Error", "សូមបញ្ចូល License Key!")
             return
-        with open(license_manager.LICENSE_FILE, "w", encoding="utf-8") as f:
-            f.write(key)
-        ok, msg, _ = license_manager.check_license_active()
+        ok, msg, _ = license_manager.verify_license_key(key)
         if ok:
+            license_manager.save_license(key)
             QMessageBox.information(self, "Success", f"Activate ជោគជ័យ! ({msg})")
             self.accept()
         else:

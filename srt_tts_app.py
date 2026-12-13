@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
     QComboBox,
+    QDoubleSpinBox,
     QFileDialog,
     QFrame,
     QHBoxLayout,
@@ -398,7 +399,7 @@ class SynthesisWorker(QThread):
     finished_ok = Signal(str)
     failed = Signal(str)
 
-    def __init__(self, cues: List[SrtCue], cues_dir: str, output_path: str, rate: str, pitch: str, auto_fit: bool):
+    def __init__(self, cues: List[SrtCue], cues_dir: str, output_path: str, rate: str, pitch: str, auto_fit: bool, max_atempo: float = 1.45):
         super().__init__()
         self.cues = cues
         self.cues_dir = cues_dir
@@ -406,6 +407,7 @@ class SynthesisWorker(QThread):
         self.rate = rate
         self.pitch = pitch
         self.auto_fit = auto_fit
+        self.max_atempo = max_atempo
         self._cancelled = False
 
     def cancel(self):
@@ -430,7 +432,7 @@ class SynthesisWorker(QThread):
             if self._cancelled:
                 self.failed.emit("បានបោះបង់ដំណើរការ។")
                 return
-            out = build_timeline_audio(self.cues, self.output_path, auto_fit_speed=self.auto_fit)
+            out = build_timeline_audio(self.cues, self.output_path, auto_fit_speed=self.auto_fit, max_atempo=self.max_atempo)
             self.finished_ok.emit(out)
         except Exception as ex:
             self.failed.emit(str(ex))
@@ -626,10 +628,10 @@ class SrtTtsWindow(QMainWindow):
         # Row 2: Rate + Pitch + AutoFit + AI Smart Dub
         row2 = QHBoxLayout()
         row2.setSpacing(10)
-        self.rate_lbl = QLabel("Rate: +15%")
+        self.rate_lbl = QLabel("Rate: +0%")
         self.rate_slider = QSlider(Qt.Horizontal)
         self.rate_slider.setRange(-30, 50)
-        self.rate_slider.setValue(15)
+        self.rate_slider.setValue(0)
         self.rate_slider.setFixedWidth(90)
         self.rate_slider.valueChanged.connect(lambda v: self.rate_lbl.setText(f"Rate: {v:+d}%"))
 
@@ -642,6 +644,13 @@ class SrtTtsWindow(QMainWindow):
 
         self.chk_autofit = QCheckBox("Auto-Fit")
         self.chk_autofit.setChecked(True)
+        self.autofit_spin = QDoubleSpinBox()
+        self.autofit_spin.setRange(1.10, 2.50)
+        self.autofit_spin.setSingleStep(0.05)
+        self.autofit_spin.setValue(1.45)
+        self.autofit_spin.setSuffix("x")
+        self.autofit_spin.setFixedWidth(72)
+        self.chk_autofit.toggled.connect(self.autofit_spin.setEnabled)
 
         self.ai_provider = QComboBox()
         self.ai_provider.addItems(["Local (Free)", "Gemini", "Claude"])
@@ -661,6 +670,7 @@ class SrtTtsWindow(QMainWindow):
         row2.addWidget(self.pitch_lbl)
         row2.addWidget(self.pitch_slider)
         row2.addWidget(self.chk_autofit)
+        row2.addWidget(self.autofit_spin)
         row2.addWidget(self.ai_provider)
         row2.addWidget(self.ai_key_input, 1)
         row2.addWidget(self.btn_ai_prep)
@@ -921,7 +931,7 @@ class SrtTtsWindow(QMainWindow):
         self.status_lbl.setText("កំពុងបម្លែងសំឡេង...")
 
         self.worker = SynthesisWorker(
-            self.cues, self.cues_dir, out_path, rate, pitch, self.chk_autofit.isChecked()
+            self.cues, self.cues_dir, out_path, rate, pitch, self.chk_autofit.isChecked(), self.autofit_spin.value()
         )
         self.worker.progress.connect(self._on_progress)
         self.worker.finished_ok.connect(self._on_finished)

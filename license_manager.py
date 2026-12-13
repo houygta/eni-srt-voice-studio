@@ -18,9 +18,9 @@ from tkinter import ttk, messagebox
 SECRET_SALT = b"ENI_SRT_VOICE_STUDIO_2026_SALT_7719"
 LICENSE_FILE = os.path.join(os.path.expanduser("~"), ".eni_srt_voice_license.dat")
 
-# Cloud Remote Registry URLs (Public read-only endpoints for live verification & auto-update)
-REMOTE_LICENSE_URL = "https://raw.githubusercontent.com/houygta/tiktok-movie-registry/main/licenses.json"
-REMOTE_VERSION_URL = "https://raw.githubusercontent.com/houygta/tiktok-movie-registry/main/version.json"
+# Cloud Remote Registry URLs (Separate from TikTok_Drama_Downloader)
+REMOTE_LICENSE_URL = ""
+REMOTE_VERSION_URL = ""
 REMOTE_TELEMETRY_URL = "https://dh-tool-telemetry.dhtool-monitor.workers.dev/heartbeat"
 
 import socket
@@ -335,6 +335,26 @@ def load_cached_license():
 
 def check_license_active():
     """Returns (is_active: bool, message: str, expiry_str: str)."""
+    mid = get_machine_id()
+    db_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "srt_licenses_db.json")
+    if os.path.exists(db_path):
+        try:
+            with open(db_path, "r", encoding="utf-8") as f:
+                recs = json.load(f)
+            for item in recs:
+                if item.get("hwid") == mid:
+                    if item.get("banned"):
+                        return False, "License ត្រូវបានបិទ (Banned by Admin)", item.get("exp", "")
+                    exp_str = item.get("exp", "")
+                    if exp_str:
+                        exp_dt = datetime.datetime.strptime(exp_str, "%Y-%m-%d").date()
+                        left = (exp_dt - datetime.date.today()).days
+                        if left < 0:
+                            return False, f"License ផុតកំណត់ ({exp_str})", exp_str
+                        return True, f"Active ({left} days left)", exp_str
+        except Exception:
+            pass
+
     rec = load_cached_license_record()
     cached_key = rec.get("key") if rec else None
     if not cached_key:

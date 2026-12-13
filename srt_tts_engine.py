@@ -200,7 +200,7 @@ def build_timeline_audio(
 
             if cue.actual_ms > 0 and target_ms > 200:
                 if cue.actual_ms > target_ms:
-                    ratio = min(2.6, cue.actual_ms / max(1, target_ms))
+                    ratio = min(max_atempo, cue.actual_ms / max(1, target_ms))
                     if ratio > 1.02:
                         if ratio <= 2.0:
                             chain += f"atempo={ratio:.3f},"
