@@ -182,30 +182,37 @@ def build_timeline_audio(
     inputs: List[str] = []
     filter_parts: List[str] = []
     mix_labels: List[str] = []
+    cursor_ms = 0
 
     for idx, cue in enumerate(valid_cues):
         inputs.extend(["-i", cue.audio_path])
         chain = f"[{idx}:a]"
 
-        # Available window before next cue starts (prevent overlapping voices!)
-        if idx + 1 < len(valid_cues):
-            next_start = valid_cues[idx + 1].start_ms
-            max_slot_ms = max(250, next_start - cue.start_ms - 35)
+        if auto_fit_speed:
+            # Available window before next cue starts (prevent overlapping voices!)
+            if idx + 1 < len(valid_cues):
+                next_start = valid_cues[idx + 1].start_ms
+                max_slot_ms = max(250, next_start - cue.start_ms - 35)
+            else:
+                max_slot_ms = max(250, cue.duration_ms)
+
+            target_ms = min(cue.duration_ms, max_slot_ms) if cue.duration_ms > 250 else max_slot_ms
+
+            if cue.actual_ms > 0 and target_ms > 200:
+                if cue.actual_ms > target_ms:
+                    ratio = min(2.6, cue.actual_ms / max(1, target_ms))
+                    if ratio > 1.02:
+                        if ratio <= 2.0:
+                            chain += f"atempo={ratio:.3f},"
+                        else:
+                            chain += f"atempo=2.0,atempo={ratio / 2.0:.3f},"
+
+            delay_ms = max(0, cue.start_ms)
         else:
-            max_slot_ms = max(250, cue.duration_ms)
+            # Natural speed, NO overlap: push start if previous cue is still speaking
+            delay_ms = max(cue.start_ms, cursor_ms)
+            cursor_ms = delay_ms + max(200, cue.actual_ms) + 40
 
-        target_ms = min(cue.duration_ms, max_slot_ms) if cue.duration_ms > 250 else max_slot_ms
-
-        if auto_fit_speed and cue.actual_ms > 0 and target_ms > 200:
-            if cue.actual_ms > target_ms:
-                ratio = min(2.6, cue.actual_ms / max(1, target_ms))
-                if ratio > 1.02:
-                    if ratio <= 2.0:
-                        chain += f"atempo={ratio:.3f},"
-                    else:
-                        chain += f"atempo=2.0,atempo={ratio / 2.0:.3f},"
-
-        delay_ms = max(0, cue.start_ms)
         chain += f"adelay={delay_ms}|{delay_ms}[a{idx}]"
         filter_parts.append(chain)
         mix_labels.append(f"[a{idx}]")

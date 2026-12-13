@@ -6,3 +6,4 @@ dist/
 build/
 dist_setup/
 .DS_Store
+Admin_Key_Generator_SRT.py

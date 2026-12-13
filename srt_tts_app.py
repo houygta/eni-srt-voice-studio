@@ -572,6 +572,9 @@ class SrtTtsWindow(QMainWindow):
         hdr.addStretch()
         hdr.addWidget(self.pulse_dot)
         hdr.addWidget(self.status_lbl)
+        self.btn_license = QPushButton("🔐 License")
+        self.btn_license.clicked.connect(self._open_license_dialog)
+        hdr.addWidget(self.btn_license)
         main.addLayout(hdr)
 
         # Compact Toolbar Card (Row 1: I/O + Voice + Format + Generate)
@@ -758,6 +761,12 @@ class SrtTtsWindow(QMainWindow):
 
     def _open_output_dir(self):
         QDesktopServices.openUrl(QUrl.fromLocalFile(self.output_dir))
+
+    def _open_license_dialog(self):
+        import license_manager
+        from main import LicenseDialog
+        _, msg, _ = license_manager.check_license_active()
+        LicenseDialog(msg).exec()
 
     def _load_srt(self, path: str):
         print(f"[SRT Loaded] {path}", flush=True)

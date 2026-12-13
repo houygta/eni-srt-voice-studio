@@ -1,5 +1,7 @@
+import os
 import sys
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
     QApplication,
     QDialog,
@@ -49,7 +51,8 @@ class LicenseDialog(QDialog):
         lay.addWidget(title)
 
         status_lbl = QLabel(f"ស្ថានភាព: {msg}")
-        status_lbl.setStyleSheet("color: #fbbf24; font-size: 12px; font-weight: 600;")
+        col = "#10b981" if "Active" in msg else "#fbbf24"
+        status_lbl.setStyleSheet(f"color: {col}; font-size: 12px; font-weight: 600;")
         status_lbl.setAlignment(Qt.AlignCenter)
         lay.addWidget(status_lbl)
 
@@ -92,6 +95,9 @@ class LicenseDialog(QDialog):
 def main():
     app = QApplication(sys.argv)
     app.setStyleSheet(DARK_QSS)
+    icon_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo.png")
+    if os.path.exists(icon_path):
+        app.setWindowIcon(QIcon(icon_path))
 
     is_active, msg, _ = license_manager.check_license_active()
     if not is_active:

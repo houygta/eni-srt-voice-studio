@@ -15,8 +15,8 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 
 # Master Secret Key (Keep private to prevent unauthorized key generation)
-SECRET_SALT = b"TIKTOK_MOVIE_DL_2026_SECURE_KEY_HASH_9941_SALT"
-LICENSE_FILE = os.path.join(os.path.expanduser("~"), ".tiktok_movie_downloader_license.dat")
+SECRET_SALT = b"ENI_SRT_VOICE_STUDIO_2026_SALT_7719"
+LICENSE_FILE = os.path.join(os.path.expanduser("~"), ".eni_srt_voice_license.dat")
 
 # Cloud Remote Registry URLs (Public read-only endpoints for live verification & auto-update)
 REMOTE_LICENSE_URL = "https://raw.githubusercontent.com/houygta/tiktok-movie-registry/main/licenses.json"
@@ -535,3 +535,13 @@ class LicenseActivationDialog:
     """Wrapper class for backwards compatibility."""
     def __init__(self, parent, on_success):
         show_activation_ui(parent, on_success)
+
+
+if __name__ == "__main__":
+    from PySide6.QtWidgets import QApplication
+    import main as _app_main
+
+    _qapp = QApplication(sys.argv)
+    _is_act, _msg, _ = check_license_active()
+    _dlg = _app_main.LicenseDialog(_msg)
+    _dlg.exec()

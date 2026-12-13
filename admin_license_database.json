@@ -1,0 +1,72 @@
+[
+  {
+    "date": "2026-12-09 09:14:43",
+    "customer": "TKMD-0FE4-7F8A-E3CC",
+    "hwid": "TKMD-0FE4-7F8A-E3CC",
+    "app_version": "v1.2.0",
+    "duration": "30 Days",
+    "expires": "2027-01-08",
+    "status": "ACTIVE",
+    "key": "LIC-TKMD-0FE4-7F8A-E3CC-20270108-7DD79F61"
+  },
+  {
+    "date": "2026-12-09 09:14:43",
+    "customer": "TKMD-94F9-25AF-BDDC",
+    "hwid": "TKMD-94F9-25AF-BDDC",
+    "app_version": "v1.2.0",
+    "duration": "30 Days",
+    "expires": "2027-01-07",
+    "status": "ACTIVE",
+    "key": "LIC-TKMD-94F9-25AF-BDDC-20270107-A87815D5"
+  },
+  {
+    "date": "2026-12-09 09:14:43",
+    "customer": "houy 1",
+    "hwid": "TKMD-0B0D-3C02-7ED5",
+    "app_version": "v1.2.0",
+    "duration": "30 Days",
+    "expires": "2026-12-31",
+    "status": "ACTIVE",
+    "key": "LIC-TKMD-0B0D-3C02-7ED5-20261231-F5D396C3"
+  },
+  {
+    "date": "2026-12-09 09:14:43",
+    "customer": "telegram",
+    "hwid": "TKMD-907A-D143-2940",
+    "app_version": "v1.2.0",
+    "duration": "30 Days",
+    "expires": "2027-01-06",
+    "status": "ACTIVE",
+    "key": "LIC-TKMD-907A-D143-2940-20270106-A8C96632"
+  },
+  {
+    "date": "2026-12-09 09:14:43",
+    "customer": "nang singhouy win",
+    "hwid": "TKMD-D5B3-F159-1997",
+    "app_version": "v1.2.0",
+    "duration": "30 Days",
+    "expires": "2027-01-06",
+    "status": "ACTIVE",
+    "key": "LIC-TKMD-D5B3-F159-1997-20270106-57960553"
+  },
+  {
+    "date": "2026-12-09 09:14:43",
+    "customer": "PEN SOKDOM",
+    "hwid": "TKMD-4BC2-3AB5-F83A",
+    "app_version": "v1.2.0",
+    "duration": "365 Days",
+    "expires": "2027-11-23",
+    "status": "ACTIVE",
+    "key": "LIC-TKMD-4BC2-3AB5-F83A-20261223-EDDB9F9A"
+  },
+  {
+    "date": "2026-12-09 09:14:43",
+    "customer": "houy",
+    "hwid": "TKMD-65E0-487A-2789",
+    "app_version": "v1.2.0",
+    "duration": "30 Days",
+    "expires": "2026-12-22",
+    "status": "ACTIVE",
+    "key": "LIC-TKMD-65E0-487A-2789-20261222-EEDE0C95"
+  }
+]
