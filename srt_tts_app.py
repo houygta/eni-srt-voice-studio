@@ -347,15 +347,20 @@ class TimelineWidget(QWidget):
         p.setPen(QPen(QColor("#334155"), 1))
         p.drawLine(0, 24, w, 24)
 
+        # Only paint the visible horizontal region (huge SRTs => millions of px)
+        vis = event.rect()
+        vis_l, vis_r = vis.left() - 80, vis.right() + 80
         step_s = 1 if self.px_per_sec >= 50 else (2 if self.px_per_sec >= 25 else 5)
         max_s = int(self.total_ms / 1000) + 1
+        first_s = max(0, int(vis_l / self.px_per_sec) // step_s * step_s)
+        last_s = min(max_s, int(vis_r / self.px_per_sec) + 1)
         p.setFont(QFont("SF Mono", 9))
-        for s in range(0, max_s, step_s):
+        for s in range(first_s, last_s, step_s):
             x = int(s * self.px_per_sec)
             p.setPen(QPen(QColor("#334155"), 1))
             p.drawLine(x, 16, x, 24)
             p.setPen(QColor("#94a3b8"))
-            p.drawText(x + 3, 14, f"{s//60:02d}:{s%60:02d}")
+            p.drawText(x + 3, 14, f"{s//3600:02d}:{(s%3600)//60:02d}:{s%60:02d}" if s >= 3600 else f"{s//60:02d}:{s%60:02d}")
 
         # Cues track
         track_y = 34
@@ -363,6 +368,8 @@ class TimelineWidget(QWidget):
         for c in self.cues:
             x1 = (c.start_ms / 1000.0) * self.px_per_sec
             x2 = max(x1 + 6, (c.end_ms / 1000.0) * self.px_per_sec)
+            if x2 < vis_l or x1 > vis_r:
+                continue
             rect = QRectF(x1, track_y, x2 - x1, track_h)
 
             is_female = "Sreymom" in c.voice
@@ -742,6 +749,7 @@ class SrtTtsWindow(QMainWindow):
         self.table.setColumnWidth(4, 95)
         self.table.setColumnWidth(5, 65)
         self.table.itemChanged.connect(self._on_table_item_changed)
+        self.table.cellClicked.connect(self._on_table_cell_clicked)
         main.addWidget(self.table, 1)
 
     def dragEnterEvent(self, event: QDragEnterEvent):
@@ -806,9 +814,38 @@ class SrtTtsWindow(QMainWindow):
         self._populate_table()
         self.timeline.update()
 
+    LITE_TABLE_THRESHOLD = 800
+
     def _populate_table(self):
         self.table.blockSignals(True)
+        self.table.setUpdatesEnabled(False)
+        self.table.clearContents()
         self.table.setRowCount(len(self.cues))
+        lite = len(self.cues) > self.LITE_TABLE_THRESHOLD
+        if lite:
+            # Lite mode for huge SRTs: plain items (no per-row widgets). Click voice/▶ cells.
+            for r, c in enumerate(self.cues):
+                it_idx = QTableWidgetItem(str(c.index))
+                it_idx.setFlags(it_idx.flags() & ~Qt.ItemIsEditable)
+                self.table.setItem(r, 0, it_idx)
+                it_time = QTableWidgetItem(f"{ms_to_ts(c.start_ms)} → {ms_to_ts(c.end_ms)}")
+                it_time.setFlags(it_time.flags() & ~Qt.ItemIsEditable)
+                self.table.setItem(r, 1, it_time)
+                self.table.setItem(r, 2, QTableWidgetItem(c.text))
+                it_v = QTableWidgetItem("ស្រីមុំ (F)" if "Sreymom" in c.voice else "ពិសិដ្ឋ (M)")
+                it_v.setFlags(it_v.flags() & ~Qt.ItemIsEditable)
+                self.table.setItem(r, 3, it_v)
+                it_st = QTableWidgetItem(c.status)
+                it_st.setFlags(it_st.flags() & ~Qt.ItemIsEditable)
+                self.table.setItem(r, 4, it_st)
+                it_p = QTableWidgetItem("▶")
+                it_p.setTextAlignment(Qt.AlignCenter)
+                it_p.setFlags(it_p.flags() & ~Qt.ItemIsEditable)
+                self.table.setItem(r, 5, it_p)
+            self.table.setUpdatesEnabled(True)
+            self.table.blockSignals(False)
+            self.status_lbl.setText(f"Lite mode: {len(self.cues):,} ឃ្លា (ចុចជួរ 'សំឡេង' ដើម្បីប្តូរ, ចុច ▶ ដើម្បីស្តាប់)")
+            return
         for r, c in enumerate(self.cues):
             it_idx = QTableWidgetItem(str(c.index))
             it_idx.setFlags(it_idx.flags() & ~Qt.ItemIsEditable)
@@ -834,7 +871,19 @@ class SrtTtsWindow(QMainWindow):
             btn.setEnabled(True)
             btn.clicked.connect(lambda _, cue=c: self._play_single_cue(cue))
             self.table.setCellWidget(r, 5, btn)
+        self.table.setUpdatesEnabled(True)
         self.table.blockSignals(False)
+
+    def _on_table_cell_clicked(self, row: int, col: int):
+        if len(self.cues) <= self.LITE_TABLE_THRESHOLD or not (0 <= row < len(self.cues)):
+            return
+        c = self.cues[row]
+        if col == 3:
+            c.voice = "km-KH-PisethNeural" if "Sreymom" in c.voice else "km-KH-SreymomNeural"
+            self.table.item(row, 3).setText("ស្រីមុំ (F)" if "Sreymom" in c.voice else "ពិសិដ្ឋ (M)")
+            self.timeline.update()
+        elif col == 5:
+            self._play_single_cue(c)
 
     def _on_table_item_changed(self, item: QTableWidgetItem):
         if item.column() == 2:
